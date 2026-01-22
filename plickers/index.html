@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plickers Clone - Monitor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="pc-app">
+        <header class="header glass">
+            <h1>Clase 101</h1>
+            <div id="connection-status" style="color: var(--success-color);">● Conectado</div>
+        </header>
+
+        <section class="question-display glass">
+            <h2>¿Cuál es la capital de Francia?</h2>
+        </section>
+
+        <main class="students-grid" id="grid">
+            <!-- Students will be generated here -->
+        </main>
+    </div>
+
+    <script src="app_pc.js"></script>
+</body>
+
+</html>

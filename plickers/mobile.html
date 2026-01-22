@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scanner Plickers</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- ARUCO Libs (loading from unpkg) -->
+    <script src="https://unpkg.com/js-aruco@0.1.0/src/cv.js"></script>
+    <script src="https://unpkg.com/js-aruco@0.1.0/src/aruco.js"></script>
+</head>
+
+<body style="background: black;">
+    <div id="mobile-app">
+        <div id="video-container">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="hud-overlay">
+            <div class="scanner-status">
+                <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Estado</div>
+                <div id="status-text" style="font-weight: bold; color: var(--accent-color);">Buscando cámara...</div>
+            </div>
+
+            <div class="last-scanned" id="last-scanned">
+                <!-- Last scanned info -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app_mobile.js"></script>
+</body>
+
+</html>
