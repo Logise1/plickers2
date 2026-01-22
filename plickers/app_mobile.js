@@ -10,6 +10,10 @@ const context = canvas.getContext('2d');
 const statusText = document.getElementById('status-text');
 const lastScanned = document.getElementById('last-scanned');
 
+// Off-screen canvas for optimized detection processing
+const detectionCanvas = document.createElement('canvas');
+const detectionContext = detectionCanvas.getContext('2d');
+
 let detector = null;
 const lastAnswers = {}; // Map id -> {answer, timestamp} to throttle
 
@@ -58,8 +62,15 @@ startCamera({
 });
 
 function resizeCanvas() {
+    // Math visuals to video size
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
+
+    // Optimize detection resolution (limit max width for performance)
+    // 480px width is usually sufficient for reliable ArUco detection and much faster
+    const detectionScale = Math.min(1, 480 / video.videoWidth);
+    detectionCanvas.width = video.videoWidth * detectionScale;
+    detectionCanvas.height = video.videoHeight * detectionScale;
 }
 
 function startScanning() {
@@ -75,8 +86,12 @@ function tick() {
     requestAnimationFrame(tick);
 
     if (video.readyState === video.HAVE_ENOUGH_DATA) {
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+        // Clear display canvas (video element below shows the feed)
+        context.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw video to smaller detection canvas
+        detectionContext.drawImage(video, 0, 0, detectionCanvas.width, detectionCanvas.height);
+        const imageData = detectionContext.getImageData(0, 0, detectionCanvas.width, detectionCanvas.height);
 
         let markers = [];
         try {
@@ -85,8 +100,21 @@ function tick() {
             console.error("Detection error", e);
         }
 
-        drawCorners(markers);
-        processMarkers(markers);
+        // Scale marker coordinates back up to display size
+        const scaleX = canvas.width / detectionCanvas.width;
+        const scaleY = canvas.height / detectionCanvas.height;
+
+        if (markers && markers.length > 0) {
+            markers.forEach(marker => {
+                marker.corners.forEach(corner => {
+                    corner.x *= scaleX;
+                    corner.y *= scaleY;
+                });
+            });
+
+            drawCorners(markers);
+            processMarkers(markers);
+        }
     }
 }
 
@@ -151,7 +179,8 @@ function processMarkers(markers) {
         const now = Date.now();
         const last = lastAnswers[marker.id];
 
-        if (!last || last.answer !== answer || (now - last.timestamp > 2000)) {
+        // Increased throttle to prevent flickering updates, but allow correction if answer changes
+        if (!last || last.answer !== answer || (now - last.timestamp > 1000)) {
 
             lastScanned.innerHTML = `Estudiante <span style="color:var(--accent-color)">${marker.id}</span>: <span style="font-size:1.5em">${answer}</span>`;
 
